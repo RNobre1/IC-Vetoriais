@@ -1,5 +1,6 @@
 # Relatório final da IC no modelo do PET-IEG, gerado a partir do relatório em LaTeX.
-PYTHON ?= $(HOME)/.local/share/traycer-work/ic-docx-venv/bin/python
+# Ambiente com python-docx: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+PYTHON ?= .venv/bin/python
 ENTREGA := Relatorio_Final_PET_2026_RafaelNobre
 # Data do cabeçalho "Relatório Final – DD/MM/AAAA"; vazio = hoje.
 DATA ?=

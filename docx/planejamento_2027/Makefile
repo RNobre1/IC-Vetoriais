@@ -1,5 +1,6 @@
 # Planejamento de 2027 no modelo de planejamento do PET-IEG.
-PYTHON ?= $(HOME)/.local/share/traycer-work/ic-docx-venv/bin/python
+# Ambiente com python-docx: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+PYTHON ?= .venv/bin/python
 ENTREGA := Planejamento_PET_2027_RafaelNobre
 
 .PHONY: tudo testar docx pdf-entrega

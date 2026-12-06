@@ -3,6 +3,7 @@
 Planejamento da continuação da IC em 2027: a replicação, no MacBook (Apple M4, ARM64, macOS), da sessão de medição de 2026, sob o mesmo protocolo. O escopo foi definido pelo Rafael em 06/12/2026.
 
 ```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # uma vez
 make testar        # testes do conteúdo e do documento gerado
 make docx          # gera Planejamento_PET_2027_RafaelNobre.docx
 make pdf-entrega   # exporta o PDF pelo Pages e mostra o número de páginas

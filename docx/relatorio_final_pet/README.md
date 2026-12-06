@@ -8,7 +8,7 @@ make docx DATA=06/12/2026   # gera Relatorio_Final_PET_2026_RafaelNobre.docx
 make pdf-entrega            # exporta o PDF pelo Pages e mostra o número de páginas
 ```
 
-Requisitos: `python-docx` (`requirements.txt`), `pdftoppm` (Poppler) para converter as figuras e o Pages para o PDF. Antes de gerar, compile o relatório em LaTeX (`make pdf` em `../relatorio_parcial/`): o gerador lê a bibliografia de `main.bbl`.
+Requisitos: `python-docx` num ambiente local (`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`), `pdftoppm` (Poppler) para converter as figuras e o Pages para o PDF. Antes de gerar, compile o relatório em LaTeX (`make pdf` em `../relatorio_parcial/`): o gerador lê a bibliografia de `main.bbl`.
 
 ## Como funciona
 
