@@ -12,11 +12,14 @@ testar:
 
 docx:
 	$(PYTHON) gerar_docx.py
+	$(PYTHON) gerar_docx.py --assinaturas
 
 # Vide a observação sobre o Pages no Makefile de ../relatorio_final_pet.
 pdf-entrega: docx
-	rm -f $(ENTREGA).pdf
-	open -a Pages "$(CURDIR)/$(ENTREGA).docx" && sleep 8
-	osascript -e 'tell application "Pages" to export front document to (POSIX file "$(CURDIR)/$(ENTREGA).pdf") as PDF' \
-	  -e 'tell application "Pages" to close front document saving no'
-	@pdfinfo $(ENTREGA).pdf | grep '^Pages'
+	for f in $(ENTREGA) $(ENTREGA)_assinaturas; do \
+	  rm -f $$f.pdf; \
+	  open -a Pages "$(CURDIR)/$$f.docx" && sleep 8; \
+	  osascript -e "tell application \"Pages\" to export front document to (POSIX file \"$(CURDIR)/$$f.pdf\") as PDF" \
+	    -e 'tell application "Pages" to close front document saving no'; \
+	  pdfinfo $$f.pdf | grep '^Pages'; \
+	done

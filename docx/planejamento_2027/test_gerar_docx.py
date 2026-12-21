@@ -83,5 +83,32 @@ class TestPlanejamentoGerado(unittest.TestCase):
         self.assertEqual(estilos, {"MDPI_3.8_bullet"})
 
 
+
+@unittest.skipUnless(MODELO.exists(), f"modelo ausente: {MODELO}")
+class TestVersaoComAssinaturas(unittest.TestCase):
+    def _gerar(self, **kw):
+        with tempfile.TemporaryDirectory() as tmp:
+            saida = Path(tmp) / "plano.docx"
+            gerar(saida, **kw)
+            return docx.Document(saida)
+
+    def test_campos_de_assinatura_no_fim(self):
+        doc = self._gerar(assinaturas=True)
+        tabela = doc.tables[-1]
+        textos = [c.text for c in tabela.rows[0].cells]
+        for (nome, papel), texto in zip(conteudo.ASSINATURAS, textos):
+            self.assertIn("____", texto)
+            self.assertIn(nome, texto)
+            self.assertIn(papel, texto)
+        corpo = doc.element.body
+        self.assertIs(corpo[-2], tabela._tbl)  # última coisa antes da configuração de página
+
+    def test_versao_padrao_sem_assinaturas(self):
+        doc = self._gerar()
+        self.assertEqual(len(doc.tables), 1)
+        nomes = [nome for nome, _ in conteudo.ASSINATURAS]
+        self.assertFalse(any(c.text.strip() in nomes for t in doc.tables for r in t.rows for c in r.cells))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -23,6 +23,10 @@ AUTORES = [
     ("Celson Pantoja Lima", "IEG/UFOPA; celson.ufopa@gmail.com"),
 ]
 
+# Versão para assinatura: um campo por autor, na mesma ordem de AUTORES.
+PAPEIS = ("Discente PET-IEG", "Orientador")
+ASSINATURAS = [(nome, papel) for (nome, _), papel in zip(AUTORES, PAPEIS, strict=True)]
+
 RESUMO = (
     "Em 2026, este projeto comparou o PostgreSQL com a extensão pgvector a dois bancos vetoriais "
     "especializados, Qdrant e Weaviate, em busca semântica sobre 100 mil, 500 mil e 1 milhão de vetores, "

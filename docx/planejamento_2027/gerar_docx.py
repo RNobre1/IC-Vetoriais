@@ -16,7 +16,9 @@ import re
 from pathlib import Path
 
 import docx
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
+from docx.shared import Pt
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 
@@ -25,6 +27,8 @@ import conteudo
 AQUI = Path(__file__).resolve().parent
 MODELO = AQUI / "modelo" / "modelo_planejamento.docx"
 SAIDA = AQUI / "Planejamento_PET_2027_RafaelNobre.docx"
+SAIDA_ASSINATURAS = SAIDA.with_name(SAIDA.stem + "_assinaturas.docx")
+LINHA_ASSINATURA = "_" * 34
 MARCA = "●"
 
 
@@ -94,11 +98,33 @@ class Montador:
         for extra in celula.paragraphs[1:]:
             extra._p.getparent().remove(extra._p)
 
+    def assinaturas(self) -> None:
+        """Campos de assinatura lado a lado, numa tabela sem bordas no fim do documento."""
+        self.paragrafo("MDPI_3.1_text").paragraph_format.keep_with_next = True
+        tabela = self.doc.add_table(rows=1, cols=len(conteudo.ASSINATURAS))
+        bordas = tabela._tbl.tblPr.makeelement(qn("w:tblBorders"), {})
+        for lado in ("top", "left", "bottom", "right", "insideH", "insideV"):
+            bordas.append(bordas.makeelement(qn(f"w:{lado}"), {qn("w:val"): "nil"}))
+        tabela._tbl.tblPr.append(bordas)
+        tabela.rows[0]._tr.get_or_add_trPr().append(
+            tabela._tbl.makeelement(qn("w:cantSplit"), {}))
+        for celula, (nome, papel) in zip(tabela.rows[0].cells, conteudo.ASSINATURAS):
+            linhas = [LINHA_ASSINATURA, nome, papel]
+            celula.paragraphs[0].text = linhas[0]
+            for texto in linhas[1:]:
+                celula.add_paragraph(texto)
+            for p in celula.paragraphs:
+                p.style = self.doc.styles["MDPI_3.1_text"]
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.first_line_indent = 0
+                p.paragraph_format.left_indent = 0
+            celula.paragraphs[0].paragraph_format.space_before = Pt(36)
+
     def salvar(self, saida: Path) -> None:
         self.doc.save(saida)
 
 
-def gerar(saida: Path = SAIDA) -> Path:
+def gerar(saida: Path = SAIDA, assinaturas: bool = False) -> Path:
     m = Montador(MODELO)
     m.paragrafo("MDPI_1.1_article_type", conteudo.CABECALHO)
     m.paragrafo("MDPI_1.2_title", conteudo.TITULO)
@@ -124,15 +150,20 @@ def gerar(saida: Path = SAIDA) -> Path:
     m.paragrafo("MDPI_2.1_heading1", "Referências")
     for ref in conteudo.REFERENCIAS:
         m.paragrafo("MDPI_7.1_References", ref)
+    if assinaturas:
+        m.assinaturas()
     m.salvar(saida)
     return saida
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--saida", type=Path, default=SAIDA)
+    ap.add_argument("--saida", type=Path, default=None)
+    ap.add_argument("--assinaturas", action="store_true",
+                    help="acrescenta os campos de assinatura do discente e do orientador")
     args = ap.parse_args(argv)
-    print(gerar(args.saida))
+    saida = args.saida or (SAIDA_ASSINATURAS if args.assinaturas else SAIDA)
+    print(gerar(saida, assinaturas=args.assinaturas))
     return 0
 
 
