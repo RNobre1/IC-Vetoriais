@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 
 import docx
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_ROW_HEIGHT_RULE
+from docx.shared import Cm
 
 import conteudo
 from gerar_docx import MODELO, gerar, palavras
@@ -102,6 +104,17 @@ class TestVersaoComAssinaturas(unittest.TestCase):
             self.assertIn(papel, texto)
         corpo = doc.element.body
         self.assertIs(corpo[-2], tabela._tbl)  # última coisa antes da configuração de página
+
+    def test_espaco_para_carimbo_da_assinatura_digital(self):
+        # A assinatura pelo gov.br põe um carimbo acima da linha, que precisa de cerca de
+        # 3,5 cm livres. O Pages ignora o espaço antes do primeiro parágrafo de uma célula,
+        # então a altura vem da linha da tabela, com o texto alinhado pela base.
+        doc = self._gerar(assinaturas=True)
+        linha = doc.tables[-1].rows[0]
+        self.assertEqual(linha.height_rule, WD_ROW_HEIGHT_RULE.AT_LEAST)
+        self.assertGreaterEqual(linha.height, Cm(5))
+        for celula in linha.cells:
+            self.assertEqual(celula.vertical_alignment, WD_CELL_VERTICAL_ALIGNMENT.BOTTOM)
 
     def test_versao_padrao_sem_assinaturas(self):
         doc = self._gerar()

@@ -16,6 +16,7 @@ import re
 from pathlib import Path
 
 import docx
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_ROW_HEIGHT_RULE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Pt
@@ -29,6 +30,9 @@ MODELO = AQUI / "modelo" / "modelo_planejamento.docx"
 SAIDA = AQUI / "Planejamento_PET_2027_RafaelNobre.docx"
 SAIDA_ASSINATURAS = SAIDA.with_name(SAIDA.stem + "_assinaturas.docx")
 LINHA_ASSINATURA = "_" * 34
+# Cerca de 5 cm: 3,5 cm livres acima da linha, para o carimbo da assinatura pelo gov.br,
+# mais as três linhas de texto. Em pontos inteiros, porque o Word guarda vigésimos de ponto.
+ALTURA_ASSINATURA = Pt(142)
 MARCA = "●"
 
 
@@ -106,9 +110,13 @@ class Montador:
         for lado in ("top", "left", "bottom", "right", "insideH", "insideV"):
             bordas.append(bordas.makeelement(qn(f"w:{lado}"), {qn("w:val"): "nil"}))
         tabela._tbl.tblPr.append(bordas)
-        tabela.rows[0]._tr.get_or_add_trPr().append(
-            tabela._tbl.makeelement(qn("w:cantSplit"), {}))
-        for celula, (nome, papel) in zip(tabela.rows[0].cells, conteudo.ASSINATURAS):
+        linha = tabela.rows[0]
+        linha._tr.get_or_add_trPr().append(tabela._tbl.makeelement(qn("w:cantSplit"), {}))
+        # O Pages ignora o espaço antes do primeiro parágrafo de uma célula; a altura
+        # mínima da linha, com o texto na base, reserva o espaço nos dois programas.
+        linha.height = ALTURA_ASSINATURA
+        linha.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+        for celula, (nome, papel) in zip(linha.cells, conteudo.ASSINATURAS):
             linhas = [LINHA_ASSINATURA, nome, papel]
             celula.paragraphs[0].text = linhas[0]
             for texto in linhas[1:]:
@@ -118,7 +126,7 @@ class Montador:
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 p.paragraph_format.first_line_indent = 0
                 p.paragraph_format.left_indent = 0
-            celula.paragraphs[0].paragraph_format.space_before = Pt(36)
+            celula.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.BOTTOM
 
     def salvar(self, saida: Path) -> None:
         self.doc.save(saida)
