@@ -19,6 +19,7 @@ import copy
 import datetime as dt
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import docx
@@ -47,6 +48,9 @@ from latex_pet import (
 )
 
 AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI.parent))
+from autores_pet import AUTORES  # noqa: E402
+
 RELATORIO = AQUI.parent / "relatorio_parcial"
 MODELO = AQUI / "modelo" / "modelo_relatorio_final.docx"
 SAIDA = AQUI / "Relatorio_Final_PET_2026_RafaelNobre.docx"
@@ -55,8 +59,6 @@ TITULO = (
     "Comparação de Desempenho de Soluções de Bancos de Dados Vetoriais para Busca Semântica: "
     "uma análise entre pgvector e Bancos de Dados Especializados"
 )
-AUTORES = [("Rafael Nobre de Souza", "Bacharelado em Ciência da Computação/PET-IEG; rafael.ns@discente.ufopa.edu.br"),
-           ("Celson Pantoja Lima", "IEG/UFOPA; celson.ufopa@gmail.com")]
 FONTE = "Fonte: Autoria própria."
 LARGURA_FIGURA = Cm(15.5)
 # Código em linha um pouco menor que o texto, como o \small do relatório em LaTeX.

@@ -11,10 +11,21 @@ from pathlib import Path
 
 import docx
 
-from gerar_docx import MODELO, SECOES_PET, gerar
+from gerar_docx import AUTORES, MODELO, SECOES_PET, gerar
 
 AQUI = Path(__file__).parent
 RELATORIO = AQUI.parent / "relatorio_parcial"
+
+
+class TestFonteUnicaDosAutores(unittest.TestCase):
+    def test_nenhum_gerador_guarda_email_proprio(self):
+        # O orientador corrigiu a afiliação no plano de 2027 e o relatório ficou com a antiga,
+        # porque cada gerador tinha a sua lista. E-mail só pode estar em autores_pet.py.
+        email = re.compile(r"[\w.+-]+@[\w-]+\.[a-z.]+")
+        fontes = [p for p in AQUI.parent.glob("*/*.py") if not p.name.startswith("test_")]
+        self.assertTrue(fontes)
+        com_email = [str(p.relative_to(AQUI.parent)) for p in fontes if email.search(p.read_text(encoding="utf-8"))]
+        self.assertEqual(com_email, [])
 
 
 @unittest.skipUnless(MODELO.exists(), f"modelo ausente: {MODELO}")
@@ -37,6 +48,10 @@ class TestRelatorioGerado(unittest.TestCase):
         self.assertIn("Rafael Nobre de Souza", self.textos[2])
         self.assertIn("Celson Pantoja Lima", self.textos[2])
         self.assertTrue(self.textos[5].startswith("Resumo: "))
+
+    def test_afiliacoes_vem_da_lista_unica_de_autores(self):
+        self.assertEqual(self.textos[3:5], [f"{k}\t{afil}" for k, (_, afil) in enumerate(AUTORES, start=1)])
+        self.assertIn("Programa de Computação, IEG/UFOPA; celson.lima@ufopa.edu.br", self.textos[4])
 
     def test_secoes_do_modelo_na_ordem(self):
         principais = [t for t in self.textos if re.match(r"^\d\. ", t)]

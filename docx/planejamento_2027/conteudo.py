@@ -11,17 +11,18 @@ Marcação em linha: *texto* em itálico. Citações numéricas [n], na ordem de
 REFERENCIAS, como no modelo.
 """
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from autores_pet import AUTORES  # noqa: E402
+
 CABECALHO = "Planejamento de Atividade – 2027"
 
 TITULO = (
     "Replicação em Arquitetura ARM64 do Estudo Comparativo entre pgvector "
     "e Bancos de Dados Vetoriais Especializados"
 )
-
-AUTORES = [
-    ("Rafael Nobre de Souza", "Bacharelado em Ciência da Computação/PET-IEG; rafael.ns@discente.ufopa.edu.br"),
-    ("Celson Pantoja Lima", "Programa de Computação, IEG/UFOPA; celson.lima@ufopa.edu.br"),
-]
 
 # Versão para assinatura: um campo por autor, na mesma ordem de AUTORES.
 PAPEIS = ("Discente PET-IEG", "Orientador")

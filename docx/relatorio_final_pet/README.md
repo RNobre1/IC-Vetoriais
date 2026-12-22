@@ -16,6 +16,7 @@ Requisitos: `python-docx` num ambiente local (`python3 -m venv .venv && .venv/bi
 |---|---|
 | `latex_pet.py` | Converte o subconjunto de LaTeX do relatório em blocos (títulos, parágrafos, itens, tabelas, figuras, códigos) e em trechos com estilo, resolvendo citações e referências cruzadas. Comando desconhecido gera erro, para que nada chegue ao documento como LaTeX cru. |
 | `gerar_docx.py` | Distribui o conteúdo nas seções do modelo (`SECOES_PET`), numera tabelas, imagens, códigos e seções e preenche uma cópia do modelo, clonando os parágrafos-exemplo dele. |
+| [`../autores_pet.py`](../autores_pet.py) | **Fonte única** de nome, afiliação e e-mail dos autores, usada também pelo planejamento de 2027. |
 | `test_latex_pet.py`, `test_gerar_docx.py` | Testes do conversor e do documento final: seções na ordem do modelo, numeração das legendas, fonte abaixo de cada legenda, 20 referências e nenhum resto de LaTeX. |
 | `modelo/modelo_relatorio_final.docx` | Modelo oficial do PET. **Não versionado:** o exemplo do modelo traz nomes e e-mails de terceiros. Copie o arquivo para cá antes de gerar. |
 
