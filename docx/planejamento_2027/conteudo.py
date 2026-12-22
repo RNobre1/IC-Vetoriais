@@ -20,7 +20,7 @@ TITULO = (
 
 AUTORES = [
     ("Rafael Nobre de Souza", "Bacharelado em Ciência da Computação/PET-IEG; rafael.ns@discente.ufopa.edu.br"),
-    ("Celson Pantoja Lima", "IEG/UFOPA; celson.ufopa@gmail.com"),
+    ("Celson Pantoja Lima", "Programa de Computação, IEG/UFOPA; celson.lima@ufopa.edu.br"),
 ]
 
 # Versão para assinatura: um campo por autor, na mesma ordem de AUTORES.
@@ -110,8 +110,8 @@ SECOES = [
               "precisar de mais memória, dentro dos 16 GB do MacBook, que também precisam acomodar o macOS e o "
               "cliente de medição. Um ensaio em carga reduzida antes da sessão vai dizer se a escala de 1 milhão "
               "cabe; se não couber, a sessão fica em 100 mil e 500 mil vetores, e a limitação é declarada."),
-        ("p", "O segundo ponto é a temperatura. Sem como fixar a frequência, a sessão vai registrar o estado "
-              "térmico e uma sonda fixa de CPU no início e no fim de cada bloco, com pausa para o processador "
+        ("p", "O segundo ponto é a temperatura. Sem ter como fixar a frequência, a sessão vai registrar o "
+              "estado térmico e uma sonda fixa de CPU no início e no fim de cada bloco, com pausa para o processador "
               "esfriar entre blocos, e um critério fixado antes da sessão vai definir quando um bloco é refeito. "
               "Na comparação, o *recall* será lido diretamente entre as máquinas, e a velocidade só em termos "
               "relativos, dentro de cada uma, porque os valores absolutos de arquiteturas diferentes não são "
